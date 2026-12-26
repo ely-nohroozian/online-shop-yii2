@@ -1,0 +1,92 @@
+<?php
+
+namespace frontend\controllers;
+
+use common\models\Main;
+use Yii;
+use common\models\buy\Address;
+use common\models\buy\AddressSearch;
+use yii\helpers\Json;
+use yii\helpers\Url;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+
+/**
+ * AddressController implements the CRUD actions for Address model.
+ */
+class AddressController extends MainController
+{
+    /**
+     * {@inheritdoc}
+     */
+    public function behaviors()
+    {
+        return [
+            'verbs' => [
+                'class' => VerbFilter::className(),
+                'actions' => [
+                    'delete' => ['POST'],
+                ],
+            ],
+        ];
+    }
+
+    public function actionUpdate($id = 0)
+    {
+       if($id == 0){
+           $model = new Address();
+       }else{
+           $model = Address::find()->andWhere(['id' => $id])->andWhere(['user_id' => Yii::$app->user->id])->one();
+       }
+
+        if ($model->load(Yii::$app->request->post())) {
+            $model->user_id = Yii::$app->user->getId();
+            if ($model->save()) {
+                return $this->redirect(Url::to(['cart/address-list']));
+            }
+        }
+
+        return $this->render('form', [
+            'model' => $model,
+        ]);
+    }
+
+    public function actionCitylist()
+    {
+        $out = [];
+        $selected = "";
+        if (isset($_POST['depdrop_parents'])) {
+            $id = end($_POST['depdrop_parents']);
+            $list = \common\models\general\City::find()->andWhere(['state_id' => $id])->asArray()->all();
+            $param1 = null;
+
+            if (!empty($_POST['depdrop_params'])) {
+                $params = $_POST['depdrop_params'];
+                $param1 = $params[0]; // get the value of input-type-1
+                $selected = $param1;
+            }
+
+            if ($id != null && count($list) > 0) {
+
+                foreach ($list as $i => $account) {
+                    $out[] = ['id' => $account['id'], 'name' => $account['name']];
+
+                }
+                // Shows how you can preselect a value
+                return Json::encode(['output' => $out, 'selected' => $selected]);
+                // return;
+            }
+        }
+        return Json::encode(['output' => '', 'selected' => $selected]);
+    }
+
+    protected function findModel($id)
+    {
+        if (($model = Address::findOne($id)) !== null) {
+            return $model;
+        }
+
+        throw new NotFoundHttpException('The requested page does not exist.');
+    }
+}

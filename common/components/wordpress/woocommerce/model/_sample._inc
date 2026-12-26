@@ -1,0 +1,64 @@
+<?php
+namespace common\models\wordpress\woocommerce;
+use common\models\Main;
+use Yii;
+
+/**
+ * This is the model class for table "product".
+ *
+ * @property int $id
+ */
+class "{%endPoint%}" extends Main
+{
+
+    "{%variables%}"
+
+
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'product';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+            return [];
+    //    return "{%rules%}";
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'name' => 'عنوان محصول',
+            'second_name' => 'نام دوم',
+            'image_id' => 'عکس پیش فرض',
+            'shop_id' => 'فروشگاه',
+            'category_id' => 'دسته بندی',
+            'collection_id' => 'آلبوم',
+            'score' => 'امتیاز کاربران',
+            'created_at' => 'تاریخ ایجاد',
+            'visit_count' => 'تعداد بازدید',
+            'status' => 'وضعیت',
+            'price' => 'قیمت',
+            'stock' => 'موجودی',
+            'description' => 'توضیحات',
+            'code' => 'کدمحصول',
+            'selectiveProperties' => 'ویژگی های انتخابی',
+            'colorProperties' => 'رنگ',
+            'images' => 'تصاویر'
+
+        ];
+    }
+
+
+}

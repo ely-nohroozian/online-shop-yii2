@@ -1,0 +1,271 @@
+<?php
+
+use yii\web\Response;
+
+$params = array_merge(
+    require __DIR__ . '/../../../common/config/params.php',
+    require __DIR__ . '/../../../common/config/params-local.php',
+    require __DIR__ . '/params.php',
+    require __DIR__ . '/params-local.php'
+);
+
+return [
+    'id' => 'app-service',
+    'language' => 'fa-IR',
+    'basePath' => dirname(__DIR__),
+    'controllerNamespace' => 'api\v1\controllers',
+    'bootstrap' => ['log'],
+    'modules' => [
+        'common',
+
+        'email' => [
+            'class' => 'api\modules\email\Module',
+        ],
+    ],
+
+    'components' => [
+        'cdn' => [
+            'class' => '\common\components\CdnComponent',
+            'baseUrl' => 'https://www.example.com/',
+        ],
+        'request' => [
+            'csrfParam' => '_csrf-api',
+            'baseUrl' => str_replace('/web', '', (new \yii\web\Request())->getBaseUrl()),
+            'enableCookieValidation' => false,
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ]
+        ],
+        'user' => [
+            'class' => '\common\components\JwtUserComponent',
+            'method' => [\common\components\JwtUserComponent::METHOD_JWT],
+            'secretKey' => getenv('JWT_SECRET'),
+            'identityClass' => 'common\models\User',
+            'enableAutoLogin' => false,
+//            'identityCookie' => ['name' => '_identity-frontend', 'httpOnly' => true],
+        ],
+        'response' => [
+            'format' => yii\web\Response::FORMAT_JSON,
+            'charset' => 'UTF-8',
+
+        ],
+        'log' => [
+            'traceLevel' => YII_DEBUG ? 3 : 0,
+            'targets' => [
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['error', 'warning'],
+                ],
+            ],
+        ],
+        'errorHandler' => [
+            'errorAction' => 'site/error',
+        ],
+
+        'urlManager' => [
+            'baseUrl' => str_replace('/web', '', (new \yii\web\Request())->getBaseUrl()),
+            'enablePrettyUrl' => true,
+            'enableStrictParsing' => true,
+            'showScriptName' => false,
+            'rules' => [
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'user',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET init' => 'init',
+                        'GET bookmark' => 'bookmark',
+                        'GET wallet' => 'wallet',
+                        'POST authenticate' => 'authenticate',
+                        'POST login' => 'login',
+                        'POST sendFcmToken' => 'send-fcm-token',
+                        'POST updateProfile' => 'update-profile',
+                        'POST setRefer' => 'set-refer',
+                        'POST sendRefer' => 'send-refer',
+                        'GET profile' => 'profile',
+                        'OPTIONS profile' => 'profile',
+                        'POST uploadProfilePic' => 'upload-profile-pic',
+                        'GET calculateCredit' => 'calculate-credit',
+                        'GET islogin' => 'islogin',
+                        'GET walletDetail' => 'wallet-detail',
+                        'OPTIONS calculateCredit' => 'calculate-credit',
+
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'site',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET slider' => 'slider',
+                        'GET menu' => 'menu',
+                        'OPTIONS slider' => 'slider',
+                        'GET banner' => 'banner',
+                        'OPTIONS banner' => 'banner',
+                        'GET mainCategory' => 'main-category',
+                        'OPTIONS mainCategory' => 'main-category',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'address',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET provinceList' => 'province-list',
+                        'OPTIONS provinceList' => 'province-list',
+                        'POST cityList' => 'city-list',
+                        'POST delete' => 'delete',
+                        'GET addressList' => 'address-list',
+                        'OPTIONS addressList' => 'address-list',
+                        'POST newAddress' => 'new-address',
+                        'GET address/<id:\d+>' => 'view',
+
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'product',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET bestSale' => 'best-sale',
+                        'GET list' => 'list',
+                        'POST list' => 'list',
+                        'OPTIONS bestSale' => 'best-sale',
+                        'GET bestScore' => 'best-score',
+                        'OPTIONS bestScore' => 'best-score',
+                        'GET onSaleList' => 'on-sale-list',
+                        'OPTIONS onSaleList' => 'on-sale-list',
+                        'OPTIONS onSaleDetail' => 'on-sale-detail',
+                        'GET onSaleDetail/<id:\d+>' => 'on-sale-detail',
+                        'OPTIONS onSaleDetail/<id:\d+>' => 'on-sale-detail',
+                        'OPTIONS detail0' => 'etail',
+                        'GET detail/<id:\d+>' => 'detail',
+                        'OPTIONS detail/<id:\d+>' => 'detail',
+                        'GET filters' => 'filters',
+                        'GET related/<id:\d+>' => 'related',
+                        'GET other-buy/<id:\d+>' => 'similar-buy',
+
+
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'cart',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST update' => 'update',
+                        'POST add' => 'add',
+                        'POST del' => 'del',
+                        'GET show' => 'show',
+                        'OPTIONS show' => 'show',
+                        'POST applyCoupon' => 'apply-coupon',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'payment',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET off' => 'off',
+                        'GET type' => 'type',
+                        'GET go' => 'go',
+                        'GET verify' => 'verify',
+                        'GET callback' => 'callback',
+                        'OPTIONS verify' => 'verify',
+
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'factor',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET list' => 'list',
+                        'GET success' => 'success',
+                        'GET failed' => 'failed',
+                        'GET pending' => 'pending',
+                        'GET topay' => 'topay',
+                        'GET detail/<id:\d+>' => 'detail',
+                        'POST SetAddress' => 'set-address',
+                        'POST SetPaymentMethod' => 'set-payment-method',
+                        'POST SetDeliveryMethod' => 'set-delivery-method',
+                        'POST SetDeliveryTime' => 'set-delivery-time',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'delivery',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET time' => 'time',
+                        'GET method' => 'method',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'comment',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST submit' => 'submit',
+                        'GET list/<id:\d+>' => 'list',
+                        'OPTIONS list/<id:\d+>' => 'list',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'question',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST submit' => 'submit',
+                        'POST submitScore' => 'submit-score',
+                        'GET list/<id:\d+>' => 'list',
+                        'OPTIONS list/<id:\d+>' => 'list',
+                    ],
+                ],
+
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'bookmark',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST submit' => 'submit',
+                        'GET list' => 'list',
+                        'OPTIONS list' => 'list',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'alert',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST submit' => 'submit',
+                        'GET list' => 'list',
+                        'OPTIONS list' => 'list',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'contact-us',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'POST submit' => 'submit',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'category',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET  main' => 'main',
+                        'GET  special' => 'special',
+                        'GET  list' => 'list',
+                        'GET  topcategory' => 'topcategory',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'banner',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET  main' => 'main',
+                    ],
+                ],
+                ['class' => 'yii\rest\UrlRule',
+                    'controller' => 'slider',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET  main' => 'main',
+                    ],
+                ],
+            ],
+        ],
+
+
+    ],
+    'params' => $params,
+];
